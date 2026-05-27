@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chimera Protocol</title>
+    <meta
+      name="description"
+      content="A Somnia Shannon testnet project for autonomous adversarial DeFi stress testing."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Somnia Shannon Testnet · Checkpoint 2</p>
+          <h1>Chimera Protocol</h1>
+          <p class="lede">
+            Autonomous adversarial stress testing for DeFi teams preparing for production.
+            Chimera registers test protocols, watches live state, reasons about exploit loops,
+            and packages bounded testnet simulations before real value is at risk.
+          </p>
+          <div class="actions">
+            <a href="https://github.com/harishkotra/chimera-protocol" class="button primary">View code</a>
+            <a href="#architecture" class="button secondary">See architecture</a>
+          </div>
+        </div>
+        <div class="terminal" aria-label="Live chaos stream preview">
+          <div class="terminal-bar">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <pre id="stream"></pre>
+        </div>
+      </section>
+
+      <section class="grid" id="architecture">
+        <article>
+          <span class="kicker">Contracts</span>
+          <h2>Registry and vulnerable demo pool</h2>
+          <p>
+            Solidity contracts handle target registration, bounty escrow, agent callbacks,
+            and a mock AMM with a deliberate unsafe swap path for demonstration.
+          </p>
+        </article>
+        <article>
+          <span class="kicker">Agent</span>
+          <h2>Deterministic exploit planning</h2>
+          <p>
+            The TypeScript runtime reads reserves on every block, formats a strict JSON
+            inference request, and prepares bounded execution calls through Somnia Agent Core.
+          </p>
+        </article>
+        <article>
+          <span class="kicker">Control Room</span>
+          <h2>Operational visibility</h2>
+          <p>
+            A Go Bubble Tea interface consumes live agent logs and shows block telemetry,
+            vault balances, active targets, inference output, transaction hashes, and audit records.
+          </p>
+        </article>
+      </section>
+
+      <section class="status">
+        <div>
+          <h2>Current progress</h2>
+          <p>
+            The foundation is implemented and configured for Somnia Shannon testnet. The next step
+            is a live deployed walkthrough once the testnet wallet is funded and contracts are broadcast.
+          </p>
+        </div>
+        <dl>
+          <div>
+            <dt>Chain ID</dt>
+            <dd>50312</dd>
+          </div>
+          <div>
+            <dt>RPC</dt>
+            <dd>api.infra.testnet.somnia.network</dd>
+          </div>
+          <div>
+            <dt>Native token</dt>
+            <dd>STT</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
