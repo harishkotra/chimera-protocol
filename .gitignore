@@ -1,0 +1,33 @@
+# Secrets and local environment
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.keystore
+wallet.json
+
+# Node / TypeScript
+agent/dist/
+agent/node_modules/
+node_modules/
+npm-debug.log*
+
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+cache/
+out/
+broadcast/
+
+# Go
+*.test
+coverage.out
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
