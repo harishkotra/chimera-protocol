@@ -206,6 +206,39 @@ dd {
   text-align: right;
 }
 
+code {
+  color: var(--green);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.live-demo-status {
+  align-items: start;
+}
+
+.demo-links div {
+  align-items: flex-start;
+}
+
+.demo-links dd {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.demo-links a {
+  color: var(--blue);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.demo-links a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 900px) {
   .shell {
     width: min(100% - 28px, 720px);
@@ -220,5 +253,16 @@ dd {
 
   .terminal {
     min-height: 360px;
+  }
+
+  dl div,
+  .demo-links dd {
+    display: grid;
+    justify-items: start;
+    text-align: left;
+  }
+
+  dd {
+    text-align: left;
   }
 }
