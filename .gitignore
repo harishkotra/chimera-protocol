@@ -14,6 +14,8 @@ agent/dist/
 agent/node_modules/
 node_modules/
 npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
 
 # Foundry
 contracts/cache/
@@ -22,13 +24,43 @@ contracts/broadcast/
 cache/
 out/
 broadcast/
+**/forge-cache/
 
-# Go
+# Go binaries
 *.test
+*.test.exe
 coverage.out
+tui/chimera-tui
+tui/chimera-tui.exe
 
 # OS / editor
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+*~
+*.orig
 .idea/
 .vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Deployment / infra
 .vercel/
+.vercel.env
+terraform/
+*.tfstate
+*.tfstate.*
+
+# Logs
+*.log
+logs/
+agent/chaos-stream.log
+
+# Package locks (keep only one)
+contracts/pnpm-lock.yaml

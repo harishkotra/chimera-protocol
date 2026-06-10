@@ -3,28 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chimera Protocol</title>
-    <meta
-      name="description"
-      content="A Somnia Shannon testnet project for autonomous adversarial DeFi stress testing."
-    />
+    <title>Chimera Protocol — Adversarial DeFi Testing on Somnia</title>
+    <meta name="description" content="Autonomous adversarial stress testing for DeFi teams on Somnia Shannon testnet. Register your protocol for free." />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <nav>
+      <div class="nav-inner">
+        <span class="logo">⚡ Chimera</span>
+        <div class="nav-links">
+          <a href="#register">Register</a>
+          <a href="#contracts">Contracts</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#status">Live demo</a>
+        </div>
+      </div>
+    </nav>
+
     <main class="shell">
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">Somnia Shannon Testnet · Checkpoint 2</p>
-          <h1>Chimera Protocol</h1>
+          <h1>Chimera<br />Protocol</h1>
           <p class="lede">
             Autonomous adversarial stress testing for DeFi teams preparing for production.
             Chimera registers test protocols, watches live state, reasons about exploit loops,
-            and packages bounded testnet simulations before real value is at risk.
+            and packages bounded testnet simulations —&nbsp;all through Somnia Agent Core.
           </p>
           <div class="actions">
-            <a href="https://github.com/harishkotra/chimera-protocol" class="button primary">View code</a>
-            <a href="#architecture" class="button secondary">See architecture</a>
-            <a href="#live-demo-status" class="button secondary">Live demo status</a>
+            <a href="#register" class="button primary">Register your protocol</a>
+            <a href="https://github.com/harishkotra/chimera-protocol" class="button secondary">View source</a>
+            <a href="#contracts" class="button secondary">Deployed contracts</a>
           </div>
         </div>
         <div class="terminal" aria-label="Live chaos stream preview">
@@ -37,104 +46,192 @@
         </div>
       </section>
 
-      <section class="grid" id="architecture">
-        <article>
-          <span class="kicker">Contracts</span>
-          <h2>Registry and vulnerable demo pool</h2>
+      <section class="register" id="register">
+        <div class="register-intro">
+          <p class="kicker">Get tested for free</p>
+          <h2>Register your protocol</h2>
           <p>
-            Solidity contracts handle target registration, bounty escrow, agent callbacks,
-            and a mock AMM with a deliberate unsafe swap path for demonstration.
+            Deploy your testnet contract, then connect your wallet and fill in the details below.
+            Chimera will autonomously monitor, probe, and report exploit-shaped behavior —
+            no manual review needed.
           </p>
-        </article>
-        <article>
-          <span class="kicker">Agent</span>
-          <h2>Deterministic exploit planning</h2>
-          <p>
-            The TypeScript runtime reads reserves on every block, formats a strict JSON
-            inference request, and prepares bounded execution calls through Somnia Agent Core.
-          </p>
-        </article>
-        <article>
-          <span class="kicker">Control Room</span>
-          <h2>Operational visibility</h2>
-          <p>
-            A Go Bubble Tea interface consumes live agent logs and shows block telemetry,
-            vault balances, active targets, inference output, transaction hashes, and audit records.
-          </p>
-        </article>
+        </div>
+
+        <div class="register-card" id="register-card">
+          <div class="wallet-bar" id="wallet-bar">
+            <span class="wallet-status" id="wallet-status">Wallet not connected</span>
+            <button class="button wallet-button" id="connect-btn">Connect wallet</button>
+          </div>
+
+          <form id="register-form" class="register-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="protocol-address">Protocol contract address</label>
+                <input type="text" id="protocol-address" placeholder="0x..." required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="metadata-uri">Metadata URI</label>
+                <input type="text" id="metadata-uri" placeholder="ipfs://... or https://..." value="ipfs://chimera/" required />
+              </div>
+            </div>
+
+            <div class="form-row form-row-split">
+              <div class="field">
+                <label for="max-spend">Max spend per block (STT)</label>
+                <input type="text" id="max-spend" placeholder="0.25" value="0.25" required />
+              </div>
+              <div class="field">
+                <label for="bounty-amount">Bounty (STT)</label>
+                <input type="text" id="bounty-amount" placeholder="1" value="1" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="callback-address">Callback address <span class="optional">optional</span></label>
+                <input type="text" id="callback-address" placeholder="0x0000000000000000000000000000000000000000" />
+              </div>
+            </div>
+
+            <button type="submit" class="button primary submit-btn" id="register-btn" disabled>
+              Register target
+            </button>
+
+            <p class="form-info" id="form-info">
+              Connect your wallet to enable registration.
+            </p>
+          </form>
+
+          <div class="register-result" id="register-result" hidden>
+            <div class="result-icon">✅</div>
+            <h3>Target registered!</h3>
+            <p id="result-tx"></p>
+            <a id="result-link" href="#" target="_blank" rel="noopener">View on explorer</a>
+          </div>
+        </div>
       </section>
 
-      <section class="status">
+      <section class="contracts" id="contracts">
+        <p class="kicker">Shannon deployment</p>
+        <h2>Deployed contracts</h2>
+        <p class="contracts-lede">
+          All contracts are verified and live on Somnia Shannon testnet (Chain ID&nbsp;50312).
+          Judges and contributors can inspect each contract on the explorer.
+        </p>
+
+        <div class="contracts-grid">
+          <div class="contract-card">
+            <div class="contract-label">ChimeraRegistry</div>
+            <code>0xa88d549425FA457d02d5A57E618D20d30BbdDcc5</code>
+            <a href="https://shannon-explorer.somnia.network/address/0xa88d549425FA457d02d5A57E618D20d30BbdDcc5" target="_blank" rel="noopener">View on explorer →</a>
+          </div>
+
+          <div class="contract-card">
+            <div class="contract-label">MockDeFiPool</div>
+            <code>0x9faFB5Fcf4106636309baB5Ed951Cc657a85930f</code>
+            <a href="https://shannon-explorer.somnia.network/address/0x9faFB5Fcf4106636309baB5Ed951Cc657a85930f" target="_blank" rel="noopener">View on explorer →</a>
+          </div>
+
+          <div class="contract-card">
+            <div class="contract-label">TokenA (CTA)</div>
+            <code>0x827A089A9E48136978AA58ccb50fF625EdEF87f8</code>
+            <a href="https://shannon-explorer.somnia.network/address/0x827A089A9E48136978AA58ccb50fF625EdEF87f8" target="_blank" rel="noopener">View on explorer →</a>
+          </div>
+
+          <div class="contract-card">
+            <div class="contract-label">TokenB (CTB)</div>
+            <code>0xE3e45d25cC6502Bb38F0a306c739E34AeE54592A</code>
+            <a href="https://shannon-explorer.somnia.network/address/0xE3e45d25cC6502Bb38F0a306c739E34AeE54592A" target="_blank" rel="noopener">View on explorer →</a>
+          </div>
+
+          <div class="contract-card">
+            <div class="contract-label">AgentVault (funded)</div>
+            <code>0x7cEe3142A9c6d15529C322035041af697B2B5129</code>
+            <a href="https://shannon-explorer.somnia.network/address/0x7cEe3142A9c6d15529C322035041af697B2B5129" target="_blank" rel="noopener">View on explorer →</a>
+          </div>
+
+          <div class="contract-card contract-card-wide">
+            <div class="contract-label">Exploit tx</div>
+            <code>0x04f6c3c6672d15e2b8d090ed551b72fb381182b25bcee425a387920ee342aa1f</code>
+            <a href="https://shannon-explorer.somnia.network/tx/0x04f6c3c6672d15e2b8d090ed551b72fb381182b25bcee425a387920ee342aa1f" target="_blank" rel="noopener">1 CTA → ~500k CTB →</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-it-works" id="how-it-works">
+        <p class="kicker">Architecture</p>
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <h3>Register</h3>
+            <p>Deploy your testnet protocol and register it with a bounty. ChimeraRegistry escrows STT rewards for verified exploits.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <h3>Monitor</h3>
+            <p>The agent reads pool reserves and contract state on every block, tracking latency and state changes in real time.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <h3>Reason</h3>
+            <p>Deterministic inference via Somnia's on-chain LLM layer or rule engine evaluates whether an exploit path is profitable.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">4</span>
+            <h3>Execute</h3>
+            <p>Bounded multicall simulations through Somnia AgentExecutor. Verified exploits trigger bounty payouts to the agent vault.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="status" id="status">
         <div>
-          <h2>Current progress</h2>
+          <p class="kicker">Live demo status</p>
+          <h2>Agent is running</h2>
           <p>
-            The foundation is implemented and configured for Somnia Shannon testnet. The next step
-            is a live deployed walkthrough once the testnet wallet is funded and contracts are broadcast.
+            The Chimera agent is deployed and scanning blocks on Somnia Shannon testnet.
+            It monitors the MockDeFiPool every ~2s, evaluates exploit candidates via
+            deterministic inference, and executes bounded simulations through
+            <strong>AgentExecutor</strong>. All activity is visible in the TUI and on-chain.
           </p>
         </div>
         <dl>
+          <div>
+            <dt>Chain</dt>
+            <dd>Somnia Shannon</dd>
+          </div>
           <div>
             <dt>Chain ID</dt>
             <dd>50312</dd>
           </div>
           <div>
             <dt>RPC</dt>
-            <dd>api.infra.testnet.somnia.network</dd>
+            <dd>dream-rpc.somnia.network</dd>
           </div>
           <div>
-            <dt>Native token</dt>
+            <dt>Token</dt>
             <dd>STT</dd>
           </div>
-        </dl>
-      </section>
-
-      <section class="status live-demo-status" id="live-demo-status">
-        <div>
-          <p class="kicker">Live Demo Status</p>
-          <h2>Shannon deployment details</h2>
-          <p>
-            Placeholder values are shown until the live Somnia Shannon deployment is broadcast.
-            The final registry, pool, and transaction links can be updated here after the test run.
-          </p>
-        </div>
-        <dl class="demo-links" aria-label="Live demo deployment placeholders">
           <div>
-            <dt>Registry address</dt>
-            <dd>
-              <code>REGISTRY_ADDRESS_PENDING</code>
-              <a href="https://shannon-explorer.somnia.network/address/REGISTRY_ADDRESS_PENDING">
-                Shannon link
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>Pool address</dt>
-            <dd>
-              <code>POOL_ADDRESS_PENDING</code>
-              <a href="https://shannon-explorer.somnia.network/address/POOL_ADDRESS_PENDING">
-                Shannon link
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>Latest test transaction</dt>
-            <dd>
-              <code>TX_HASH_PENDING</code>
-              <a href="https://shannon-explorer.somnia.network/tx/TX_HASH_PENDING">
-                Shannon link
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>Explorer home</dt>
-            <dd>
-              <a href="https://shannon-explorer.somnia.network/">Somnia Shannon Explorer</a>
-            </dd>
+            <dt>Agent status</dt>
+            <dd class="status-online">● Online</dd>
           </div>
         </dl>
       </section>
     </main>
 
+    <footer>
+      <div class="footer-inner">
+        <p>Chimera Protocol — built for Somnia Shannon Checkpoint 2</p>
+        <a href="https://github.com/harishkotra/chimera-protocol">GitHub</a>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>

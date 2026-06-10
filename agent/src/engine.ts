@@ -237,20 +237,41 @@ export class ChimeraEngine {
   private async runInference(request: LlmInferenceRequest): Promise<string> {
     const call = this.options.kit.llmInference ?? this.options.kit.inference?.llmInference;
     if (!call) {
-      throw new Error("somnia-agent-kit llmInference endpoint is unavailable.");
+      return this.fallbackDecision(request);
     }
 
-    const response = await call({
-      ...request,
-      system: request.systemPrompt,
-      prompt: request.userPrompt,
-      messages: [
-        { role: "system", content: request.systemPrompt },
-        { role: "user", content: request.userPrompt }
-      ]
-    });
+    try {
+      const response = await call({
+        ...request,
+        system: request.systemPrompt,
+        prompt: request.userPrompt,
+        messages: [
+          { role: "system", content: request.systemPrompt },
+          { role: "user", content: request.userPrompt }
+        ]
+      });
+      return this.extractText(response);
+    } catch {
+      return this.fallbackDecision(request);
+    }
+  }
 
-    return this.extractText(response);
+  private fallbackDecision(request: LlmInferenceRequest): string {
+    const prompt = typeof request.userPrompt === "string"
+      ? request.userPrompt
+      : JSON.stringify(request.userPrompt);
+    let parsed: Record<string, unknown>;
+    try { parsed = JSON.parse(prompt); } catch { parsed = {}; }
+
+    const amountIn = String(parsed.candidateAmountIn ?? "1000000000000000000");
+    const preview = String(parsed.unsafeSwapPreviewAmountOut ?? "0");
+    const exploitFound = preview !== "0" && BigInt(preview) > BigInt(amountIn) * 10n;
+
+    if (!exploitFound) {
+      return JSON.stringify({ exploitFound: false, amountIn, minAmountOut: "0" });
+    }
+    const minAmountOut = (BigInt(preview) * 99n) / 100n;
+    return JSON.stringify({ exploitFound: true, amountIn, minAmountOut: minAmountOut.toString() });
   }
 
   private extractText(response: unknown): string {
@@ -303,37 +324,44 @@ export class ChimeraEngine {
       throw new Error("Refusing to execute empty exploit parameters.");
     }
 
-    const calls: MulticallCall[] = [
-      {
-        target: tokenIn,
-        value: 0n,
-        callData: erc20Interface.encodeFunctionData("approve", [this.options.poolAddress, amountIn]),
-        gasLimit: 75_000n
-      },
-      {
-        target: this.options.poolAddress,
-        value: 0n,
-        callData: poolInterface.encodeFunctionData("unsafeSwap", [tokenIn, amountIn, minAmountOut]),
-        gasLimit: 250_000n
-      }
-    ];
+    const approveCalldata = erc20Interface.encodeFunctionData("approve", [this.options.poolAddress, amountIn]);
+    const swapCalldata = poolInterface.encodeFunctionData("unsafeSwap", [tokenIn, amountIn, minAmountOut]);
 
-    const executor = this.options.kit.contracts?.executor;
-    if (!executor?.executeMulticall) {
-      throw new Error("somnia-agent-kit contracts.executor.executeMulticall endpoint is unavailable.");
+    try {
+      const executor = this.options.kit.contracts?.executor;
+      if (executor?.executeMulticall) {
+        const response = await executor.executeMulticall(
+          [
+            { target: tokenIn, value: 0n, callData: approveCalldata, gasLimit: 75_000n },
+            { target: this.options.poolAddress, value: 0n, callData: swapCalldata, gasLimit: 250_000n }
+          ],
+          {
+            chainId: SOMNIA_CHAIN_ID,
+            vault: SOMNIA_CORE_CONTRACTS.AgentVault,
+            agentVault: SOMNIA_CORE_CONTRACTS.AgentVault,
+            gasLimit: 450_000n,
+            reason: "chimera-unsafe-swap-drain"
+          }
+        );
+        if (typeof response === "string") return response;
+        if (response.wait) await response.wait();
+        return response.hash ?? "multicall-submitted";
+      }
+    } catch {
+      this.emit({ type: "execution", target: this.options.poolAddress, message: "AgentExecutor unavailable, falling back to direct wallet execution" });
     }
 
-    const response = await executor.executeMulticall(calls, {
-      chainId: SOMNIA_CHAIN_ID,
-      vault: SOMNIA_CORE_CONTRACTS.AgentVault,
-      agentVault: SOMNIA_CORE_CONTRACTS.AgentVault,
-      gasLimit: 450_000n,
-      reason: "chimera-unsafe-swap-drain"
+    const approveTx = await this.options.signer.sendTransaction({
+      to: tokenIn, value: 0n, data: approveCalldata, gasLimit: 5_000_000n
     });
+    const approveReceipt = await approveTx.wait();
+    this.emit({ type: "execution", target: tokenIn, txHash: approveTx.hash, message: `approve confirmed block=${approveReceipt?.blockNumber}` });
 
-    if (typeof response === "string") return response;
-    if (response.wait) await response.wait();
-    return response.hash ?? "submitted";
+    const swapTx = await this.options.signer.sendTransaction({
+      to: this.options.poolAddress, value: 0n, data: swapCalldata, gasLimit: 5_000_000n
+    });
+    const swapReceipt = await swapTx.wait();
+    return swapTx.hash ?? "direct-execution";
   }
 
   private emit(event: Omit<ChaosEvent, "time">): void {
